@@ -1,18 +1,16 @@
 import React, { useState } from 'react';
 import { Image, Platform, TextInput, View } from 'react-native';
-import { SvgUri } from 'react-native-svg';
 import { useDispatch } from 'react-redux';
 import styled from 'styled-components/native';
 import BackgroundImageContainer from '../../components/BackgroundImage/BackgroundImageContainer';
 import Button from '../../components/Button/Button';
 import Loading from '../../components/Loading/Loading';
 import Label from '../../components/Label/Label';
+import LogoSvg from '../../components/Icons/LogoSvg';
+import LineSvg from '../../components/Icons/LineSvg';
 
-const resolveAssetSource = require('react-native/Libraries/Image/resolveAssetSource');
 const logo_g = require('../../../assets/images/logo_g.png');
 const logo_ln = require('../../../assets/images/logo_ln.png');
-const logo = resolveAssetSource(require('../../../assets/icons/logo.svg')).uri;
-const line = resolveAssetSource(require('../../../assets/icons/line.svg')).uri;
 const height = '60px';
 
 const LoginPage = () => {
@@ -35,7 +33,7 @@ const LoginPage = () => {
     return (
         <ContainerStyle>
             <BackgroundImageContainer>
-                <Logo uri={logo}/>
+                <LogoWrapperStyle><LogoSvg /></LogoWrapperStyle>
                 <FormStyle>
                     <InputStyle
                         placeholder="Login"
@@ -55,11 +53,11 @@ const LoginPage = () => {
                 </FormStyle>
                 <PartnerLoginWrapperStyle>
                     <PartnerLoginLabelWrapperStyle>
-                        <SvgUri uri={line} />
+                        <LineSvg />
                         <Label size={12} color='grey'>
                             Ou acesse com
                         </Label>
-                        <SvgUri uri={line} />
+                        <LineSvg />
                     </PartnerLoginLabelWrapperStyle>
                     <PartnerLoginOptionsWrapperStyle>
                         <PartnerLoginOptionStyle>
@@ -86,7 +84,7 @@ const ContainerStyle = styled(View)`
   align-items: center;
 `;
 
-const Logo = styled(SvgUri)`
+const LogoWrapperStyle = styled.View`
     margin-top: 60px;
 `;
 

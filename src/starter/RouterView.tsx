@@ -1,6 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import styled, { ThemeProvider } from "styled-components/native";
 import { useThemeSelector } from "../common/theme/default-theme";
@@ -43,22 +43,24 @@ export default () => {
     const authenticated = useAuthenticationSelector();
     const [enable, setEnable] = useState(false);
 
-    setTimeout(() => {
-        setEnable(true);
-    }, 10000);
+    useEffect(() => {
+        const timer = setTimeout(() => setEnable(true), 10000);
+        return () => clearTimeout(timer);
+    }, []);
 
     return (
         <ThemeProvider theme={theme}>
-            {!authenticated && <LoginPage />}
-            {(authenticated && enable)
-                ? <RouterViewStyle>
-                    <NavigationContainerStyle />
-                </RouterViewStyle>
-                : <BackgroundImageContainer>
-                    <View style={{ paddingTop: 50 }}>
-                        <Loading duration={10000} loops={7} size={60} />
-                    </View>
-                </BackgroundImageContainer>
+            {!authenticated
+                ? <LoginPage />
+                : enable
+                    ? <RouterViewStyle>
+                        <NavigationContainerStyle />
+                    </RouterViewStyle>
+                    : <BackgroundImageContainer>
+                        <View style={{ paddingTop: 50 }}>
+                            <Loading duration={10000} loops={7} size={60} />
+                        </View>
+                    </BackgroundImageContainer>
             }
         </ThemeProvider>
     )

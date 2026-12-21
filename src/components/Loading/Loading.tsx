@@ -2,8 +2,8 @@ import type { PropsWithChildren } from 'react';
 import React from 'react';
 import type { ViewStyle } from 'react-native';
 import { Animated, Easing } from 'react-native';
-import { SvgUri } from 'react-native-svg';
 import styled from 'styled-components/native';
+import LoadingSvg from '../Icons/LoadingSvg';
 
 type SpinnerViewStyle = PropsWithChildren<{
     style?: ViewStyle,
@@ -12,11 +12,7 @@ type SpinnerViewStyle = PropsWithChildren<{
     size?: number;
 }>;
 
-const resolveAssetSource = require('react-native/Libraries/Image/resolveAssetSource');
-const loading = resolveAssetSource(require('../../../assets/icons/loading.svg')).uri;
-
-
-const LoadingImageStyle = styled(SvgUri)`
+const LoadingImageStyle = styled(LoadingSvg)`
 `;
 
 const SpinnerViewStyle: React.FC<SpinnerViewStyle> = (props) => {
@@ -45,7 +41,7 @@ const SpinnerViewStyle: React.FC<SpinnerViewStyle> = (props) => {
                 transform: [{ rotate: spin }]
             }}>
             {props.children}
-            <LoadingImageStyle uri={loading} style={props.style} height={props.size || 40} width={props.size || 40} />
+            <LoadingImageStyle style={props.style} height={props.size || 40} width={props.size || 40} />
         </Animated.View>
     );
 };
