@@ -37,7 +37,7 @@ const Nav = ({ name }: { name: string }) => {
   const theme = useTheme();
   return (
     <NavStyle top={insets.top}>
-      <LogoSvg width={100} color={theme.color.font} />
+      <LogoSvg width={70} color={theme.color.font} />
       <Label size={14} bold>
         {name}
       </Label>
