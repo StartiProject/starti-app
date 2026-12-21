@@ -4,14 +4,14 @@ import { styled, useTheme } from 'styled-components/native';
 import LogoSvg from '../Icons/LogoSvg';
 import Label from '../Label/Label';
 
-const NavStyle = styled.View<{ top: number }>`
+const NavStyle = styled.View<{ $top: number }>`
   width: 100%;
   background-color: ${(props) => props.theme.color.primary};
   display: flex;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  padding: ${(props) => props.top + 16}px 20px 16px;
+  padding: ${(props) => props.$top + 16}px 20px 16px;
   border-bottom-left-radius: 20px;
   border-bottom-right-radius: 20px;
 
@@ -36,7 +36,7 @@ const Nav = ({ name }: { name: string }) => {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   return (
-    <NavStyle top={insets.top}>
+    <NavStyle $top={insets.top}>
       <LogoSvg width={70} color={theme.color.font} />
       <Label size={14} bold>
         {name}

@@ -5,7 +5,7 @@ import { styled } from 'styled-components/native';
 import { TabPageEnum } from '../../domain/enums/tab-page.enum';
 import TabItem, { type TabItemIcon } from './Itens/TabItem';
 
-const FooterStyle = styled.View<{ bottom: number }>`
+const FooterStyle = styled.View<{ $bottom: number }>`
   width: 100%;
   border-top-right-radius: 36px;
   border-top-left-radius: 36px;
@@ -14,7 +14,7 @@ const FooterStyle = styled.View<{ bottom: number }>`
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 16px ${(props) => props.bottom + 10}px;
+  padding: 10px 16px ${(props) => props.$bottom + 10}px;
 
   ${Platform.select({
     ios: `
@@ -45,7 +45,7 @@ export default function Footer({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
-    <FooterStyle accessibilityRole="tablist" bottom={insets.bottom}>
+    <FooterStyle accessibilityRole="tablist" $bottom={insets.bottom}>
       {state.routes.map((route, index) => {
         const activated = state.index === index;
         const onSelectedTab = () => {
