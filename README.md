@@ -1,0 +1,21 @@
+# StartTI App
+
+App da pessoa usuária do [StartTI](https://github.com/StartiProject/starti), um orientador de carreira em tecnologia
+com IA. Feito em Expo: o mesmo código roda no celular (iOS e Android) e no navegador.
+
+Nesta versão a pessoa cria a conta, aceita os termos, responde o diagnóstico em blocos (podendo parar e retomar) e vê
+o perfil com os pontos mais fortes.
+
+## Stack
+
+Expo SDK 58 · React Native 0.88 · React 19 · expo-router · TanStack Query · react-hook-form + zod ·
+expo-secure-store · jest-expo + Testing Library · nginx para a versão web
+
+## Rodar
+
+```bash
+npm install
+npm run web
+```
+
+Detalhes, regras e verificações em [CLAUDE.md](CLAUDE.md).
