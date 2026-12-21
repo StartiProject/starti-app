@@ -1,5 +1,5 @@
-import type { AuthResponse, User } from '../auth/types';
-import type { Diagnostic, Profile, Questionnaire } from '../diagnostic/types';
+import type { AuthResponse, User } from '../core/auth/types';
+import type { Diagnostic, Profile, Questionnaire } from '../core/diagnostic/types';
 
 export const user: User = {
   id: 'u1',

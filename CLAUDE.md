@@ -5,35 +5,49 @@ App da pessoa usuária do StartTI, um orientador de carreira em tecnologia com I
 
 | Repositório                                 | Papel                                                                                      |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `starti-app` (este)                         | App da pessoa usuária em Expo: conta, diagnóstico e perfil                                 |
+| `starti-app` (este)                         | App da pessoa usuária em Expo: conta, diagnóstico e níveis                                 |
 | `starti-api`                                | API .NET 10: contas, diagnóstico, planos                                                   |
 | `starti-web` (a renomear para `starti-cms`) | CMS da curadoria em Angular                                                                |
 | `starti-cms-api`                            | Serviço Python de conteúdo e IA                                                            |
 | `starti`                                    | Plataforma: specs das sprints, ADRs, Scrum, mapa dos fluxos e o compose do sistema inteiro |
 
 Specs, decisões de arquitetura (ADRs) e o processo ficam no repositório `starti`. O contrato com a API são os
-records `XxxResponse` dela; os tipos em `src/**/types.ts` espelham esse contrato.
+records `XxxResponse` dela; os tipos em `src/core/**/types.ts` espelham esse contrato.
+
+A base é o app original do projeto (histórico antes da v0.2.0); a versão v0.1.0, feita do zero com expo-router,
+continua no histórico como segundo pai do merge que juntou as duas.
 
 ## Estrutura
 
 ```
-src/app/            rotas do expo-router (uma tela por arquivo); (app)/ exige sessão
-src/api/            cliente HTTP (renovação de sessão no 401) e erros ProblemDetails
-src/auth/           sessão: AuthProvider, chamadas de conta e o cofre do token de renovação
-src/diagnostic/     regras puras do questionário, chamadas e queries (TanStack Query)
-src/components/     componentes de tela reutilizáveis
-src/testing/        mock da API por rotas, fixtures e renderApp (rotas reais)
+App.tsx, index.js       entrada (index.js garante o DOMException antes do React Native)
+src/starter/            StarterView (Redux, sessão, fonte), RouterView (telas por situação da sessão) e links
+src/pages/              telas: Login, Register, Terms, TermsUpdate, Diagnostic e as abas em Home/
+src/components/         componentes visuais (styled-components com o tema do Redux)
+src/core/api/           cliente HTTP (renovação de sessão no 401) e erros ProblemDetails
+src/core/auth/          sessão: chamadas de conta, cofre do token de renovação, createSession e useSession
+src/core/diagnostic/    regras puras do questionário, chamadas da API e useDiagnosticStage
+src/redux/              loja: authSlice (quem está logado), themeSlice e startiApi (RTK Query)
+src/common/theme/       temas claro e escuro
+src/testing/            mock da API por rotas, fixtures e renderApp (app inteiro aberto num link)
 ```
 
 ## Regras
 
-- **Sessão (ADR 0015):** token de acesso só em memória. Na web, o de renovação fica no cookie `HttpOnly` da API; no
-  celular, vai no corpo (`X-StartTI-Client: native`) e é guardado no `expo-secure-store`. Nunca em AsyncStorage.
+- **Sessão (ADR 0015):** token de acesso só em memória (`core/auth/session`). Na web, o de renovação fica no cookie
+  `HttpOnly` da API; no celular, vai no corpo (`X-StartTI-Client: native`) e é guardado no `expo-secure-store`.
+  Nunca em AsyncStorage nem no Redux.
+- **Navegação por situação:** sem sessão, só login e cadastro; com termos pendentes, só o novo aceite; logado, as
+  abas e o diagnóstico. Um link para a área logada aberto sem sessão é retomado depois do login.
 - **URL da API:** na web publicada, sempre relativa (`/api/...`, o nginx encaminha). No dev web e no celular vem de
   `EXPO_PUBLIC_API_URL` (padrão `http://localhost:5080`).
-- **Estado do servidor** em TanStack Query; formulário em react-hook-form + zod, espelhando o validador da API.
-- **Toda tela nova vem com teste** (jest-expo + Testing Library, pelas rotas reais) e funciona em tela de celular.
-- **Acessibilidade:** campos com rótulo, erros com `role="alert"`, alvos de toque de pelo menos 44 px.
+- **Estado:** quem está logado e o tema no Redux; dados da API no RTK Query (o cache guarda só `{ status, message }`
+  como erro); formulário em react-hook-form + zod, espelhando o validador da API.
+- **Visual:** fonte Comfortaa, cores de `common/theme` (texto com contraste de pelo menos 4,5:1 nos dois temas).
+  SVG com gradiente usa `useSvgId`, para não repetir ids na página web.
+- **Toda tela nova vem com teste** (jest-expo + Testing Library, com o app inteiro) e funciona em tela de celular.
+- **Acessibilidade:** campos com rótulo, erros com `role="alert"`, abas com `role="tab"`, alvos de toque de pelo
+  menos 44 px.
 - **Dados sensíveis:** token e senha nunca vão para log.
 - **Sem dados de empregadores ou clientes.**
 - **Fluxo alterado** atualiza o mapa dos fluxos (`docs/arquitetura/fluxos.md` no `starti`) na mesma tarefa.

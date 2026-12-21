@@ -93,12 +93,18 @@ describe('diagnóstico no app (US-16)', () => {
       logica: { optionId: null, scale: 5 },
       visual: { optionId: null, scale: 2 },
     };
+    // Como na API real: depois de concluído, não há diagnóstico em andamento e o perfil existe.
+    let completed = false;
     mockApi({
       ...loggedIn,
-      'GET /api/diagnostic/attempts/current': { status: 200, body: diagnostic(firstBlockDone, 2) },
-      'GET /api/profile': { status: 404 },
+      'GET /api/diagnostic/attempts/current': () =>
+        completed ? { status: 404 } : { status: 200, body: diagnostic(firstBlockDone, 2) },
+      'GET /api/profile': () => (completed ? { status: 200, body: profile } : { status: 404 }),
       'PUT /api/diagnostic/attempts/d1/answers': { status: 200, body: diagnostic(answered, 3) },
-      'POST /api/diagnostic/attempts/d1/complete': { status: 200, body: profile },
+      'POST /api/diagnostic/attempts/d1/complete': () => {
+        completed = true;
+        return { status: 200, body: profile };
+      },
     });
     await renderApp('/diagnostico');
 
@@ -110,14 +116,15 @@ describe('diagnóstico no app (US-16)', () => {
 
     expect(await screen.findByText('80 de 100')).toBeTruthy();
     expect(screen.getByText('Onde você se destaca')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Níveis', selected: true })).toBeTruthy();
   });
 });
 
-describe('início e perfil (US-17)', () => {
+describe('início e níveis (US-17)', () => {
   it.each([
     [404, 404, 'Fazer meu diagnóstico'],
     [200, 404, 'Continuar o diagnóstico'],
-    [404, 200, 'Ver meu perfil'],
+    [404, 200, 'Ver meus níveis'],
   ])(
     'com diagnóstico %s e perfil %s, o botão é "%s"',
     async (currentStatus, profileStatus, action) => {
@@ -144,7 +151,7 @@ describe('início e perfil (US-17)', () => {
         return { status: 201, body: diagnostic() };
       },
     });
-    await renderApp('/perfil');
+    await renderApp('/niveis');
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Refazer o diagnóstico' }));
 

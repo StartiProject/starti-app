@@ -11,19 +11,29 @@ const diagnosticRoutes = {
 };
 
 describe('contas no app (US-15)', () => {
+  it('o cadastro abre pelo "cadastre-se" da tela de login', async () => {
+    mockApi(anonymous);
+    await renderApp('/');
+
+    await fireEvent.press(await screen.findByRole('link', { name: 'cadastre-se :)' }));
+
+    expect(await screen.findByRole('button', { name: 'Criar conta' })).toBeTruthy();
+  });
+
   it('quem não está logado vai para o login e volta para onde queria ir', async () => {
     const api = mockApi({
       ...anonymous,
       ...diagnosticRoutes,
       'POST /api/auth/login': { status: 200, body: session() },
     });
-    await renderApp('/inicio');
+    await renderApp('/niveis');
 
     await fireEvent.changeText(await screen.findByLabelText('E-mail'), 'ana@example.com');
     await fireEvent.changeText(screen.getByLabelText('Senha'), 'startti2026');
-    await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Acessar' }));
 
-    expect(await screen.findByText('Olá, Ana!')).toBeTruthy();
+    expect(await screen.findByText(/aparecem aqui depois que você concluir/)).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Níveis', selected: true })).toBeTruthy();
     expect(api.calls.find((c) => c.route === 'POST /api/auth/login')?.body).toEqual({
       email: 'ana@example.com',
       password: 'startti2026',
@@ -41,7 +51,7 @@ describe('contas no app (US-15)', () => {
 
     await fireEvent.changeText(await screen.findByLabelText('E-mail'), 'ana@example.com');
     await fireEvent.changeText(screen.getByLabelText('Senha'), 'errada123');
-    await fireEvent.press(screen.getByRole('button', { name: 'Entrar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Acessar' }));
 
     expect(await screen.findByText('E-mail ou senha incorretos.')).toBeTruthy();
   });
@@ -108,11 +118,11 @@ describe('contas no app (US-15)', () => {
       'GET /api/profile': { status: 200, body: profile },
     });
     await SecureStore.setItemAsync('startti.refresh-token', 'refresh-0');
-    await renderApp('/inicio');
+    await renderApp('/perfil');
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Sair' }));
 
-    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Acessar' })).toBeTruthy();
     await waitFor(() =>
       expect(api.calls.find((c) => c.route === 'POST /api/auth/logout')?.body).toEqual({
         refreshToken: 'refresh-1',
