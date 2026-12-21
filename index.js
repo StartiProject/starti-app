@@ -1,7 +1,7 @@
 // Polyfills that must exist before React Native initializes
 // NOTE: use 'global' not 'globalThis' — older Hermes versions don't have globalThis
 if (typeof global.DOMException === 'undefined') {
-  var _DOMException = (function() {
+  var _DOMException = (function () {
     function DOMException(message, name) {
       this.message = message || '';
       this.name = name || 'Error';

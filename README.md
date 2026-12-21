@@ -1,45 +1,22 @@
-# Starti - Articles App for IT Beginners
-A study project to apply concepts about React Native, UI/UX, Mobile development, Design Patterns, etc.
+# StartTI App
 
-##Description
+App da pessoa usuária do [StartTI](https://github.com/StartiProject/starti), um orientador de carreira em tecnologia
+com IA. Feito em Expo: o mesmo código roda no celular (iOS e Android) e no navegador.
 
-Starti is a mobile application developed in React-Native aimed at publishing educational and informative articles on various Information Technology topics. Starti's goal is to offer an accessible and educational resource for IT beginners, covering everything from basic concepts to more advanced topics.
+A base é o app original do projeto (login com fundo ilustrado, cinco abas, temas claro e escuro). Nesta versão a
+pessoa cria a conta, aceita os termos, responde o diagnóstico em blocos (podendo parar e retomar) e vê os seus níveis
+em cada tipo de atividade.
 
-## Main Features
+## Stack
 
-- **Intuitive Interface**: Simple and intuitive navigation for easy access to articles.
-- **Content Management**: Publication and management of articles by administrators.
-- **Offline Reading**: Support for reading articles even without an internet connection.
-- **Advanced Search**: Search for articles by title, category or tag.
-- **Profile Settings**: Customization of reading preferences and notifications.
-- **User Feedback**: Option for users to provide feedback on articles.
+Expo SDK 58 · React Native 0.88 · React 19 · React Navigation 7 · Redux Toolkit + RTK Query · styled-components ·
+react-hook-form + zod · expo-secure-store · jest-expo + Testing Library · nginx para a versão web
 
-## How to contribute
+## Rodar
 
-1. Fork this repository.
-2. Create a new branch for your feature (`git checkout -b feature/feature-name`).
-3. Commit your changes (`git commit -m 'Add new feature'`).
-4. Push to a branch (`git push origin feature/feature-name`).
-5. Open a Pull Request describing your changes and added features.
+```bash
+npm install
+npm run web
+```
 
-## Development Requirements
-
--Node.js
-- React-Native
-- Expo CLI (optional if using Expo for development)
-- Yarn or npm
-
-## How to execute the project
-
-1. Clone this repository.
-2. Install dependencies with `yarn install` or `npm install`.
-3. Start the project with `yarn start` or `npm start`.
-4. Use an emulator or physical device to view the application.
-
-## License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for more details.
-
----
-
-This `README.md` provides an overview of the "Starti" project, highlighting its main features, instructions for contributing, development requirements, and how to run the project locally. Customize bottles as needed to accurately reflect the condition and specific requirements of your project.
+Detalhes, regras e verificações em [CLAUDE.md](CLAUDE.md).

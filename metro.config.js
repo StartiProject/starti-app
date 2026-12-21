@@ -4,15 +4,10 @@ const config = getDefaultConfig(__dirname);
 
 // Force Babel to transform packages that use modern JS syntax (private class fields, etc.)
 // that older Hermes versions in Expo Go may not support natively.
-const FORCE_TRANSFORM_PACKAGES = [
-  '@reduxjs/toolkit',
-  'react-redux',
-  'immer',
-  'redux',
-];
+const FORCE_TRANSFORM_PACKAGES = ['@reduxjs/toolkit', 'react-redux', 'immer', 'redux'];
 
 const FORCE_TRANSFORM_REGEX = new RegExp(
-  `node_modules[\\\\/](${FORCE_TRANSFORM_PACKAGES.join('|')})[\\\\/]`
+  `node_modules[\\\\/](${FORCE_TRANSFORM_PACKAGES.join('|')})[\\\\/]`,
 );
 
 config.resolver.unstable_enablePackageExports = true;

@@ -1,58 +1,71 @@
-import { NavigationHelpers } from "@react-navigation/native";
-import { useState } from "react";
-import { Platform } from "react-native";
-import styled from "styled-components/native";
-import { TabPageEnum } from "../../domain/enums/tab-page.enum";
-import TabItem from "./Itens/TabItem";
+import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { styled } from 'styled-components/native';
+import { TabPageEnum } from '../../domain/enums/tab-page.enum';
+import TabItem, { type TabItemIcon } from './Itens/TabItem';
 
-const FooterStyle = styled.View`
-    height: 80px;
-    width: 100%;
-    border-top-right-radius: 36px;
-    border-top-left-radius: 36px;
-    background-color: ${props => props.theme.color.primary};
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-content: center;
-    padding: 6px 24px;
+const FooterStyle = styled.View<{ bottom: number }>`
+  width: 100%;
+  border-top-right-radius: 36px;
+  border-top-left-radius: 36px;
+  background-color: ${(props) => props.theme.color.primary};
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px ${(props) => props.bottom + 10}px;
 
-    ${Platform.select({
-        ios: `
-            shadow-color: #000;
-            shadow-offset: 0px 2px;
-            shadow-opacity: 0.1;
-            shadow-radius: 4px;
-        `,
-        android: `
-            elevation: 20;
-        `,
-    })}
+  ${Platform.select({
+    ios: `
+      shadow-color: #000;
+      shadow-offset: 0px 2px;
+      shadow-opacity: 0.1;
+      shadow-radius: 4px;
+    `,
+    android: `
+      elevation: 20;
+    `,
+    default: `
+      box-shadow: 0px -2px 4px rgba(0, 0, 0, 0.06);
+    `,
+  })}
+`;
 
-`
+const ICONS: Record<string, TabItemIcon> = {
+  [TabPageEnum.Levels]: 'stats',
+  [TabPageEnum.Researchs]: 'search',
+  [TabPageEnum.Home]: 'home',
+  [TabPageEnum.Chat]: 'chat',
+  [TabPageEnum.Profile]: 'profile',
+};
 
-export default (props: IFooter) => {
-    const [activatedTabIndex, setActivatedTabIndex] = useState(TabPageEnum.Home);
-    const navigate = (tab: TabPageEnum) => {
+/** Barra de abas do app. A aba ativa vem do estado da navegação, então acompanha links e o botão voltar. */
+export default function Footer({ state, navigation }: BottomTabBarProps) {
+  const insets = useSafeAreaInsets();
 
-        props.navigation.navigate(tab);
-        
-        setActivatedTabIndex(tab);
-    };
-
-    return (
-        <FooterStyle>
-            <TabItem description={TabPageEnum.Levels} icon="stats" onSelectedTab={() => navigate(TabPageEnum.Levels)} activated={activatedTabIndex === TabPageEnum.Levels}></TabItem>
-            <TabItem description={TabPageEnum.Researchs} icon="search" onSelectedTab={() => navigate(TabPageEnum.Researchs)} activated={activatedTabIndex === TabPageEnum.Researchs} />
-            <TabItem description={TabPageEnum.Home} icon="home" onSelectedTab={() => navigate(TabPageEnum.Home)} activated={activatedTabIndex === TabPageEnum.Home} />
-            <TabItem description={TabPageEnum.Chat} icon="chat" onSelectedTab={() => navigate(TabPageEnum.Chat)} activated={activatedTabIndex === TabPageEnum.Chat} />
-            <TabItem description={TabPageEnum.Profile} icon="profile" onSelectedTab={() => navigate(TabPageEnum.Profile)} activated={activatedTabIndex === TabPageEnum.Profile} />
-        </FooterStyle>
-    )
-}
-
-interface IFooter {
-    onSelectedTab?: Function,
-    activatedTabIndex?: number,
-    navigation: NavigationHelpers<any, any>;
+  return (
+    <FooterStyle accessibilityRole="tablist" bottom={insets.bottom}>
+      {state.routes.map((route, index) => {
+        const activated = state.index === index;
+        const onSelectedTab = () => {
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
+          if (!activated && !event.defaultPrevented) navigation.navigate(route.name);
+        };
+        return (
+          <TabItem
+            key={route.key}
+            description={route.name}
+            icon={ICONS[route.name]}
+            activated={activated}
+            onSelectedTab={onSelectedTab}
+          />
+        );
+      })}
+    </FooterStyle>
+  );
 }

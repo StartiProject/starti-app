@@ -1,53 +1,39 @@
-import type { PropsWithChildren } from 'react';
-import React from 'react';
-import type { ViewStyle } from 'react-native';
+import { useEffect, useState } from 'react';
 import { Animated, Easing } from 'react-native';
-import styled from 'styled-components/native';
 import LoadingSvg from '../Icons/LoadingSvg';
 
-type SpinnerViewStyle = PropsWithChildren<{
-    style?: ViewStyle,
-    duration?: number,
-    loops?: number,
-    size?: number;
-}>;
+interface ISpinnerProps {
+  size?: number;
+  /** Duração de uma volta, em milissegundos. */
+  duration?: number;
+}
 
-const LoadingImageStyle = styled(LoadingSvg)`
-`;
+/** O anel colorido do app girando sem parar, até a tela trocar. */
+export default function Loading({ size = 40, duration = 1200 }: ISpinnerProps) {
+  const [spin] = useState(() => new Animated.Value(0));
 
-const SpinnerViewStyle: React.FC<SpinnerViewStyle> = (props) => {
-    console.log(`props`, props);
-
-    const spinValue = new Animated.Value(0);
-
-    Animated.timing(
-        spinValue,
-        {
-            toValue: props.loops || 3,
-            duration: props.duration || 3000,
-            easing: Easing.linear,
-            useNativeDriver: true
-        }
-    ).start()
-
-    const spin = spinValue.interpolate({
-        inputRange: [0, 1],
-        outputRange: ['0deg', '360deg']
-    });    
-
-    return (
-        <Animated.View
-            style={{
-                transform: [{ rotate: spin }]
-            }}>
-            {props.children}
-            <LoadingImageStyle style={props.style} height={props.size || 40} width={props.size || 40} />
-        </Animated.View>
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.timing(spin, {
+        toValue: 1,
+        duration,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      }),
     );
-};
+    animation.start();
+    return () => animation.stop();
+  }, [spin, duration]);
 
+  const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
 
-export default (props: SpinnerViewStyle) => {
-    return <SpinnerViewStyle {...props} />;
-};
-
+  return (
+    <Animated.View
+      accessibilityRole="progressbar"
+      accessibilityLabel="Carregando"
+      style={{ transform: [{ rotate }] }}
+    >
+      <LoadingSvg height={size} width={size} />
+    </Animated.View>
+  );
+}

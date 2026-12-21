@@ -1,170 +1,90 @@
-import React, { useState } from 'react';
-import { Image, Platform, TextInput, View } from 'react-native';
-import { useDispatch } from 'react-redux';
-import styled from 'styled-components/native';
-import BackgroundImageContainer from '../../components/BackgroundImage/BackgroundImageContainer';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm } from 'react-hook-form';
+import { useTheme } from 'styled-components/native';
+import { z } from 'zod';
+import { messageOf } from '../../core/api/problem';
+import { useSession } from '../../core/auth/SessionProvider';
+import AuthLayout from '../../components/BackgroundImage/AuthLayout';
 import Button from '../../components/Button/Button';
-import Loading from '../../components/Loading/Loading';
 import Label from '../../components/Label/Label';
-import LogoSvg from '../../components/Icons/LogoSvg';
-import LineSvg from '../../components/Icons/LineSvg';
+import TextField from '../../components/TextField/TextField';
+import TextLink from '../../components/TextLink/TextLink';
+import { ErrorText } from '../../components/Typography/Typography';
+import type { RootScreenProps } from '../../starter/navigation.types';
 
-const logo_g = require('../../../assets/images/logo_g.png');
-const logo_ln = require('../../../assets/images/logo_ln.png');
-const height = '60px';
+const schema = z.object({
+  email: z.string().trim().min(1, 'Campo obrigatório.').pipe(z.email('Informe um e-mail válido.')),
+  password: z.string().min(1, 'Campo obrigatório.'),
+});
 
-const LoginPage = () => {
-    const [login, setLogin] = useState('');
-    const [senha, setSenha] = useState('');
-    const [isLoading, setLoading] = useState(false);
-    const dispatch = useDispatch();
+type LoginForm = z.infer<typeof schema>;
 
-    const handleLogin = () => {
-        setLoading(true);
-        console.log('Login:', login);
-        console.log('Senha:', senha);
+/** Login (US-15). Depois de entrar, a navegação troca sozinha para as abas, ou para o link que a pessoa abriu. */
+const LoginPage = ({ navigation }: RootScreenProps<'Entrar'>) => {
+  const theme = useTheme();
+  const { login } = useSession();
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginForm>({
+    resolver: zodResolver(schema),
+    defaultValues: { email: '', password: '' },
+  });
 
-        setTimeout(() => {
-            dispatch({ type: 'TOGGLE_AUTHENTICATION', payload: login });    
-            setLoading(false);
-        }, 2500);
-    };
+  const submit = handleSubmit(async (values) => {
+    try {
+      await login(values);
+    } catch (error) {
+      // A API não diz se o e-mail existe: a mensagem é a mesma para e-mail ou senha errados.
+      setError('root', { message: messageOf(error) });
+    }
+  });
 
-    return (
-        <ContainerStyle>
-            <BackgroundImageContainer>
-                <LogoWrapperStyle><LogoSvg /></LogoWrapperStyle>
-                <FormStyle>
-                    <InputStyle
-                        placeholder="Login"
-                        value={login}
-                        onChangeText={setLogin}
-                    />
-                    <InputStyle
-                        placeholder="Senha"
-                        secureTextEntry
-                        value={senha}
-                        onChangeText={setSenha}
-                    />
-                    <ButtonStyle onPress={handleLogin} isLoading={isLoading}>
-                        {!isLoading && <Label color='white' size={14}>ACESSAR</Label>}
-                        {isLoading && <Loading />}
-                    </ButtonStyle>
-                </FormStyle>
-                <PartnerLoginWrapperStyle>
-                    <PartnerLoginLabelWrapperStyle>
-                        <LineSvg />
-                        <Label size={12} color='grey'>
-                            Ou acesse com
-                        </Label>
-                        <LineSvg />
-                    </PartnerLoginLabelWrapperStyle>
-                    <PartnerLoginOptionsWrapperStyle>
-                        <PartnerLoginOptionStyle>
-                            <PartnerLoginOptionImageStyle source={logo_g} />
-                        </PartnerLoginOptionStyle>
-                        <PartnerLoginOptionStyle>
-                            <PartnerLoginOptionImageStyle source={logo_ln} />
-                        </PartnerLoginOptionStyle>
-                    </PartnerLoginOptionsWrapperStyle>
-                    <Label size={12} color='grey'>
-                        Ainda não possui um login?
-                        <Label size={12} color='#DD3F94'>{` cadastre-se :)`}</Label>
-                    </Label>
-                </PartnerLoginWrapperStyle>
-            </BackgroundImageContainer>
-        </ContainerStyle>
-    );
+  return (
+    <AuthLayout>
+      <Controller
+        control={control}
+        name="email"
+        render={({ field }) => (
+          <TextField
+            label="E-mail"
+            placeholder="seu@email.com"
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            error={errors.email?.message}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="password"
+        render={({ field }) => (
+          <TextField
+            label="Senha"
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            secureTextEntry
+            autoComplete="current-password"
+            onSubmitEditing={() => void submit()}
+            error={errors.password?.message}
+          />
+        )}
+      />
+      {errors.root?.message ? <ErrorText>{errors.root.message}</ErrorText> : null}
+      <Button label="Acessar" onPress={submit} busy={isSubmitting} />
+      <Label size={14} color={theme.color.muted} align="center">
+        Ainda não possui um login?{' '}
+        <TextLink onPress={() => navigation.navigate('Cadastro')}>cadastre-se :)</TextLink>
+      </Label>
+    </AuthLayout>
+  );
 };
-
-
-const ContainerStyle = styled(View)`
-  background-color: ${props => props.theme.color.background};
-  justify-content: space-evenly;
-  align-items: center;
-`;
-
-const LogoWrapperStyle = styled.View`
-    margin-top: 60px;
-`;
-
-const FormStyle = styled.View`
-  width: 80%;
-  gap: 5px;
-  margin-bottom: -20px;
-`;
-
-const InputStyle = styled(TextInput)`
-  height: ${height};
-  font-family: 'Comfortaa-Regular';
-  border-width: .5px;
-  border-color: white;
-  background-color: white;
-  border-radius: 10px;
-  font-size: 16px;
-  margin-bottom: 10px;
-
-  ${Platform.select({
-        ios: `
-            shadow-color: #cacacac8;
-            shadow-offset: 1px 2px;
-            shadow-opacity: 0.7;
-            shadow-radius: 4px;
-        `,
-        android: `
-            elevation: 2.5;
-        `,
-    })}
-`;
-
-const PartnerLoginWrapperStyle = styled.View`
-    display: flex;
-`;
-
-const ButtonStyle = styled(Button)<{isLoading?: boolean}>`
-    background-color: #E34D8C;
-    font-size: 24px;
-  ${props => props.isLoading && `background-color: #F3EDEF; pointer-events: none;`}
-`;
-
-const PartnerLoginLabelWrapperStyle = styled.View`
-    display: flex;
-    gap: 10px;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-`;
-
-const PartnerLoginOptionsWrapperStyle = styled.View`
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 40px;
-    margin-bottom: 60px;
-`;
-
-const PartnerLoginOptionStyle = styled(Button)`
-    border-radius: 10px;
-    background-color: white;
-    height: 50px;
-    width: 110px;
-
-     ${Platform.select({
-        ios: `
-            shadow-color: #cccccc;
-            shadow-offset: 1px 2px;
-            shadow-opacity: 0.7;
-            shadow-radius: 4px;
-        `,
-        android: `
-            elevation: 2.5;
-        `,
-    })}
-`;
-
-const PartnerLoginOptionImageStyle = styled(Image)`
-    width: 24px;
-    height: 24px;
-`;
 
 export default LoginPage;

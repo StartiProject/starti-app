@@ -1,3 +1,3 @@
 export default interface IDefaultLayoutSettings {
-    theme: any;
+  theme: any;
 }
