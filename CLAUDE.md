@@ -5,7 +5,7 @@ App da pessoa usuária do StartTI, um orientador de carreira em tecnologia com I
 
 | Repositório                                 | Papel                                                                                      |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `starti-app` (este)                         | App da pessoa usuária em Expo: conta, diagnóstico e níveis                                 |
+| `starti-app` (este)                         | App da pessoa usuária em Expo: conta, diagnóstico, níveis e trilhas                        |
 | `starti-api`                                | API .NET 10: contas, diagnóstico, planos                                                   |
 | `starti-web` (a renomear para `starti-cms`) | CMS da curadoria em Angular                                                                |
 | `starti-cms-api`                            | Serviço Python de conteúdo e IA                                                            |
@@ -27,8 +27,9 @@ src/components/         componentes visuais (styled-components com o tema do Red
 src/core/api/           cliente HTTP (renovação de sessão no 401) e erros ProblemDetails
 src/core/auth/          sessão: chamadas de conta, cofre do token de renovação, createSession e useSession
 src/core/diagnostic/    regras puras do questionário, chamadas da API e useDiagnosticStage
+src/core/recommendation/ trilhas recomendadas: chamadas da API e useRecommendation (espera o cálculo do Worker)
 src/redux/              loja: authSlice (quem está logado), themeSlice e startiApi (RTK Query)
-src/common/theme/       temas claro e escuro
+src/common/theme/       temas claro e escuro; tokens.ts com o padrão visual novo (piloto no TrailCard)
 src/testing/            mock da API por rotas, fixtures e renderApp (app inteiro aberto num link)
 ```
 

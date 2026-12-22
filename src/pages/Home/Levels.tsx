@@ -14,8 +14,12 @@ import Screen from '../../components/Screen/Screen';
 import { Body, ErrorText, Subtitle, Title } from '../../components/Typography/Typography';
 import { startiApi } from '../../redux/api/startiApi';
 import type { AppDispatch } from '../../redux/store';
+import TrailsSection from './TrailsSection';
 
-/** Aba Níveis: o perfil de afinidades do diagnóstico (US-17), com o valor de cada dimensão em texto. */
+/**
+ * Aba Níveis: as trilhas recomendadas e a escolha (US-23, US-24), acima do perfil de afinidades do diagnóstico
+ * (US-17), com o valor de cada dimensão em texto.
+ */
 export default function LevelsPage() {
   const navigation = useNavigation();
   const dispatch = useDispatch<AppDispatch>();
@@ -74,6 +78,9 @@ export default function LevelsPage() {
   return (
     <Screen>
       <Title>Seus níveis</Title>
+      <TrailsSection />
+
+      <Subtitle>Suas afinidades</Subtitle>
       <Body muted>
         O quanto cada tipo de atividade combina com você hoje, de 0 a 100. Não é nota: é um retrato
         para escolher por onde começar.

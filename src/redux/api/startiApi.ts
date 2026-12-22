@@ -2,6 +2,8 @@ import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
 import { ApiError, GENERIC_ERROR } from '../../core/api/problem';
 import { diagnosticApi } from '../../core/diagnostic/diagnostic-api';
 import type { Diagnostic, Profile, Questionnaire } from '../../core/diagnostic/types';
+import { recommendationApi } from '../../core/recommendation/recommendation-api';
+import type { Recommendation } from '../../core/recommendation/types';
 
 /** Erro guardado no estado do Redux: só dados simples, sem a instância de `ApiError`. */
 export interface RequestError {
@@ -26,6 +28,7 @@ async function run<T>(request: () => Promise<T>): Promise<{ data: T } | { error:
 export const startiApi = createApi({
   reducerPath: 'startiApi',
   baseQuery: fakeBaseQuery<RequestError>(),
+  tagTypes: ['Recommendation'],
   endpoints: (build) => ({
     questionnaire: build.query<Questionnaire, void>({
       queryFn: () => run(diagnosticApi.questionnaire),
@@ -38,7 +41,17 @@ export const startiApi = createApi({
     profile: build.query<Profile | null, void>({
       queryFn: () => run(diagnosticApi.profile),
     }),
+    /** Concluir o diagnóstico invalida a tag: a recomendação nova começa `pending`. */
+    recommendation: build.query<Recommendation | null, void>({
+      queryFn: () => run(recommendationApi.current),
+      providesTags: ['Recommendation'],
+    }),
   }),
 });
 
-export const { useQuestionnaireQuery, useCurrentDiagnosticQuery, useProfileQuery } = startiApi;
+export const {
+  useQuestionnaireQuery,
+  useCurrentDiagnosticQuery,
+  useProfileQuery,
+  useRecommendationQuery,
+} = startiApi;
