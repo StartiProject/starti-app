@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { z } from 'zod';
 import { ApiError, messageOf } from '../../core/api/problem';
 import { useSession } from '../../core/auth/SessionProvider';
+import { PASSWORD_HINT, passwordSchema } from '../../core/auth/password-rules';
 import { TERMS_VERSION } from '../../core/auth/types';
 import AuthLayout from '../../components/BackgroundImage/AuthLayout';
 import Button from '../../components/Button/Button';
@@ -17,11 +18,7 @@ import type { RootScreenProps } from '../../starter/navigation.types';
 const schema = z.object({
   name: z.string().trim().min(1, 'Informe o seu nome.').max(100, 'Use até 100 caracteres.'),
   email: z.string().trim().min(1, 'Campo obrigatório.').pipe(z.email('Informe um e-mail válido.')),
-  password: z
-    .string()
-    .min(8, 'A senha precisa ter pelo menos 8 caracteres.')
-    .max(128, 'A senha pode ter até 128 caracteres.')
-    .regex(/^(?=.*\p{L})(?=.*\d).*$/u, 'Use letras e números na senha.'),
+  password: passwordSchema,
   isAdult: z.boolean().refine((v) => v, 'O StartTI é, por enquanto, só para maiores de 18 anos.'),
   acceptedTerms: z.boolean().refine((v) => v, 'Para criar a conta, aceite os termos.'),
 });
@@ -106,7 +103,7 @@ export default function RegisterPage({ navigation }: RootScreenProps<'Cadastro'>
           />
         )}
       />
-      <Body muted>Pelo menos 8 caracteres, com letras e números.</Body>
+      <Body muted>{PASSWORD_HINT}</Body>
       <Controller
         control={control}
         name="isAdult"

@@ -20,6 +20,14 @@ describe('cliente da API', () => {
     expect(mock.calls[1].headers.Authorization).toBe('Bearer token-novo');
   });
 
+  it('aceita resposta de sucesso sem corpo, como o 202 do pedido de recuperação', async () => {
+    mockApi({ 'POST /api/auth/password-reset': { status: 202 } });
+
+    await expect(
+      api('/api/auth/password-reset', { method: 'POST', body: { email: 'a@b.c' } }),
+    ).resolves.toBeUndefined();
+  });
+
   it('identifica o app nativo para a API usar o corpo em vez do cookie', async () => {
     const mock = mockApi({ 'GET /api/me': { status: 200, body: {} } });
 

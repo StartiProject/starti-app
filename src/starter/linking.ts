@@ -17,6 +17,8 @@ export function linkingFor(initialUrl?: string): LinkingOptions<RootStackParamLi
         Termos: 'termos',
         TermosAtualizados: 'termos-atualizados',
         Diagnostico: 'diagnostico',
+        EsqueciSenha: 'esqueci-senha',
+        RedefinirSenha: 'redefinir-senha',
         Abas: {
           path: '',
           screens: {
