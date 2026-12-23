@@ -159,6 +159,7 @@ export default function DiagnosticPage({ navigation }: RootScreenProps<'Diagnost
       }
       const result = await diagnosticApi.complete(saved.id, saved.version);
       dispatch(startiApi.util.upsertQueryData('profile', undefined, result));
+      dispatch(startiApi.util.invalidateTags(['Recommendation']));
       setCurrent(null);
       setDraft(null);
       setBlockIndex(null);

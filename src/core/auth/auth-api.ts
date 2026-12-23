@@ -22,6 +22,15 @@ export const authApi = {
       body: isNative ? { refreshToken } : undefined,
       ...noRetry,
     }),
+  /** Responde `202` exista a conta ou não (US-30). */
+  requestPasswordReset: (email: string) =>
+    api<void>('/api/auth/password-reset', { method: 'POST', body: { email }, ...noRetry }),
+  confirmPasswordReset: (token: string, newPassword: string) =>
+    api<void>('/api/auth/password-reset/confirm', {
+      method: 'POST',
+      body: { token, newPassword },
+      ...noRetry,
+    }),
   acceptTerms: (termsVersion: string) =>
     api<User>('/api/me/consents', { method: 'POST', body: { termsVersion } }),
 };

@@ -12,6 +12,7 @@ import Loading from '../components/Loading/Loading';
 import Nav from '../components/Nav/Nav';
 import { TabPageEnum } from '../domain/enums/tab-page.enum';
 import DiagnosticPage from '../pages/Diagnostic/Diagnostic';
+import ForgotPasswordPage from '../pages/ForgotPassword/ForgotPassword';
 import ChatPage from '../pages/Home/Chat';
 import HomePage from '../pages/Home/Home';
 import LevelsPage from '../pages/Home/Levels';
@@ -19,6 +20,7 @@ import ProfilePage from '../pages/Home/Profile';
 import ResearchsPage from '../pages/Home/Researchs';
 import LoginPage from '../pages/Login/Login';
 import RegisterPage from '../pages/Register/Register';
+import ResetPasswordPage from '../pages/ResetPassword/ResetPassword';
 import TermsPage from '../pages/Terms/Terms';
 import TermsUpdatePage from '../pages/TermsUpdate/TermsUpdate';
 import { linkingFor } from './linking';
@@ -118,6 +120,17 @@ export default function RouterView({ initialUrl }: { initialUrl?: string }) {
               </>
             )}
             <Stack.Screen name="Termos" component={TermsPage} options={{ title: 'Termos' }} />
+            {/* Fora das situações: o link do e-mail pode abrir com a pessoa logada (US-30). */}
+            <Stack.Screen
+              name="EsqueciSenha"
+              component={ForgotPasswordPage}
+              options={{ headerShown: false, title: 'Esqueci a senha' }}
+            />
+            <Stack.Screen
+              name="RedefinirSenha"
+              component={ResetPasswordPage}
+              options={{ headerShown: false, title: 'Nova senha' }}
+            />
           </Stack.Navigator>
         </NavigationContainer>
       )}

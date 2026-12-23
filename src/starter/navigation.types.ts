@@ -17,6 +17,9 @@ export type RootStackParamList = {
   TermosAtualizados: undefined;
   Abas: NavigatorScreenParams<TabParamList> | undefined;
   Diagnostico: undefined;
+  EsqueciSenha: undefined;
+  /** O token vem do link do e-mail (`/redefinir-senha?token=…`). */
+  RedefinirSenha: { token?: string } | undefined;
 };
 
 export type RootScreenProps<T extends keyof RootStackParamList> = NativeStackScreenProps<

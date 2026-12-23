@@ -24,7 +24,9 @@ export function mockApi(routes: Record<string, Handler> = {}): ApiMock {
     if (!handler)
       return new Response(JSON.stringify({ title: `Sem simulação: ${route}` }), { status: 500 });
     const reply = typeof handler === 'function' ? handler(body) : handler;
-    if (reply.status === 204) return new Response(null, { status: 204 });
+    // Como na API: sucesso sem corpo (202, 204) chega vazio, não como `{}`.
+    if (reply.body === undefined && reply.status < 400)
+      return new Response(null, { status: reply.status });
     return new Response(JSON.stringify(reply.body ?? {}), {
       status: reply.status,
       headers: { 'Content-Type': 'application/json' },

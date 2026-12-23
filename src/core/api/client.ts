@@ -48,8 +48,9 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   }
 
   if (!response.ok) throw await toApiError(response);
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  // 202 e 204 da API vêm sem corpo.
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 /** 404 nas rotas de "atual" quer dizer "ainda não existe", não erro. */

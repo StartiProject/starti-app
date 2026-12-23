@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
+import { View } from 'react-native';
 import { useTheme } from 'styled-components/native';
 import { z } from 'zod';
 import { messageOf } from '../../core/api/problem';
@@ -77,6 +78,9 @@ const LoginPage = ({ navigation }: RootScreenProps<'Entrar'>) => {
           />
         )}
       />
+      <View style={{ alignItems: 'flex-end' }}>
+        <TextLink onPress={() => navigation.navigate('EsqueciSenha')}>Esqueci a senha</TextLink>
+      </View>
       {errors.root?.message ? <ErrorText>{errors.root.message}</ErrorText> : null}
       <Button label="Acessar" onPress={submit} busy={isSubmitting} />
       <Label size={14} color={theme.color.muted} align="center">

@@ -3,6 +3,7 @@ import { messageOf } from '../../core/api/problem';
 import { useSession } from '../../core/auth/SessionProvider';
 import type { Stage } from '../../core/diagnostic/rules';
 import { useDiagnosticStage } from '../../core/diagnostic/useDiagnosticStage';
+import { useRecommendationQuery } from '../../redux/api/startiApi';
 import Button from '../../components/Button/Button';
 import Card from '../../components/Card/Card';
 import Loading from '../../components/Loading/Loading';
@@ -25,11 +26,22 @@ const NEXT: Record<Stage, { lead: string; action: string }> = {
   },
 };
 
-/** Aba Início. O próximo passo muda com o diagnóstico: começar, continuar ou ver os níveis (US-17). */
+/**
+ * Aba Início. O próximo passo muda com o diagnóstico: começar, continuar ou ver os níveis (US-17). Com o
+ * diagnóstico pronto, mostra a trilha atual ou pede para escolher uma (US-24).
+ */
 export default function HomePage() {
   const navigation = useNavigation();
   const { user } = useSession();
-  const { isLoading, error, stage } = useDiagnosticStage();
+  const diagnostic = useDiagnosticStage();
+  const { stage } = diagnostic;
+  const recommendation = useRecommendationQuery(undefined, {
+    skip: stage !== 'completed',
+    refetchOnMountOrArgChange: true,
+  });
+  const isLoading = diagnostic.isLoading || recommendation.isLoading;
+  const error = diagnostic.error ?? recommendation.error;
+  const chosen = recommendation.data?.chosenTrailId ? recommendation.data : null;
   const firstName = user?.name.split(' ')[0] ?? '';
 
   const goNext = () =>
@@ -44,6 +56,24 @@ export default function HomePage() {
         <Loading />
       ) : error ? (
         <ErrorText>{messageOf(error)}</ErrorText>
+      ) : stage === 'completed' && chosen ? (
+        <Card>
+          <Subtitle>{`Sua trilha: ${chosen.chosenTrailName ?? 'escolhida'}`}</Subtitle>
+          <Body muted>
+            {chosen.chosenTrailOutdated
+              ? 'Ela não está entre as recomendações do seu diagnóstico mais recente. Veja as novas trilhas e decida se quer trocar.'
+              : 'Veja as outras trilhas recomendadas e troque quando quiser.'}
+          </Body>
+          <Button label="Ver minhas trilhas" onPress={goNext} />
+        </Card>
+      ) : stage === 'completed' && recommendation.data ? (
+        <Card>
+          <Subtitle>Próximo passo</Subtitle>
+          <Body muted>
+            Escolha a sua trilha: veja as que mais combinam com você e siga uma delas.
+          </Body>
+          <Button label="Escolha a sua trilha" onPress={goNext} />
+        </Card>
       ) : (
         <Card>
           <Subtitle>Próximo passo</Subtitle>

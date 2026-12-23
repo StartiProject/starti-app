@@ -6,6 +6,8 @@ import { renderApp } from '../testing/render';
 const loggedIn = {
   'POST /api/auth/refresh': { status: 200, body: session() },
   'GET /api/diagnostic/questionnaire': { status: 200, body: questionnaire },
+  // Sem recomendação ainda: a aba Início fica no próximo passo do diagnóstico.
+  'GET /api/recommendation': { status: 404 },
 };
 const firstBlockDone = { tempo: { optionId: 'ate-5h', scale: null } };
 
@@ -105,6 +107,11 @@ describe('diagnóstico no app (US-16)', () => {
         completed = true;
         return { status: 200, body: profile };
       },
+      // O Worker ainda não calculou as trilhas do diagnóstico que acabou de ser concluído (US-23).
+      'GET /api/recommendation': () =>
+        completed
+          ? { status: 200, body: { status: 'pending', previous: null, chosenTrailOutdated: false } }
+          : { status: 404 },
     });
     await renderApp('/diagnostico');
 
@@ -117,6 +124,7 @@ describe('diagnóstico no app (US-16)', () => {
     expect(await screen.findByText('80 de 100')).toBeTruthy();
     expect(screen.getByText('Onde você se destaca')).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Níveis', selected: true })).toBeTruthy();
+    expect(await screen.findByText('Calculando as suas trilhas…')).toBeTruthy();
   });
 });
 
